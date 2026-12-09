@@ -27,8 +27,10 @@ The output is static files, read by the globe straight from our own disk:
   sources.json              boundary, licence and source per country and level
 
 Beyond gbOpen: Indonesia's kecamatan and desa (levels 3 and 4) come from
-geoBoundaries gbHumanitarian (OCHA ROAP via HDX, CC BY 3.0 IGO), because gbOpen
-stops at the regency there; the states cyberstates names and gbOpen lacks —
+OCHA's common operational dataset on HDX (cod-ab-idn, CC BY-IGO), because gbOpen
+stops at the regency there. Until 2026-11 geoBoundaries served the same data as
+gbHumanitarian; by 2026-12-09 that collection was gone from its API and its
+repository, so the build reads HDX itself. The states cyberstates names and gbOpen lacks —
 Abkhazia, South Ossetia, Transnistria, Northern Cyprus — come from Natural
 Earth's breakaway areas (public domain), and Kurdistan is the four northern
 governorates of Iraq from gbOpen.
@@ -42,7 +44,7 @@ Run it on the build host and copy OUT to the front. Never on the front itself:
 it has 4 cores and 8 GiB, and this build takes tens of GiB with many jobs — on
 2026-11-17 a 48-job run there got the front's container killed and re-created.
 """
-import argparse, json, math, os, struct, sys, time, unicodedata, urllib.request
+import argparse, json, math, os, struct, sys, time, unicodedata, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 API = "https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM{level}/"
@@ -51,8 +53,8 @@ LEVELS = range(6)
 GRID_Z = {1: 4, 2: 6, 3: 7, 4: 8, 5: 9}
 LINE_Z = {0: 2, 1: 4, 2: 6, 3: 7, 4: 8, 5: 9}
 QUANTA = 16384  # steps of a line cell
-EXTRA_API = "https://www.geoboundaries.org/api/current/gbHumanitarian/{iso}/ADM{level}/"
-EXTRA = [("IDN", 3), ("IDN", 4)]  # levels gbOpen lacks, taken from gbHumanitarian
+HDX_API = "https://data.humdata.org/api/3/action/package_show?id=cod-ab-{iso}"
+EXTRA = [("IDN", 3), ("IDN", 4)]  # levels gbOpen lacks, taken from OCHA's COD-AB on HDX
 NE_BREAKAWAY = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_disputed_areas.geojson"
 # Natural Earth's name → the code cyberstates gives the state
 BREAKAWAY = {"Abkhazia": "ABK", "South Ossetia": "OST", "Transnistria": "PMR", "N. Cyprus": "NCY"}
@@ -186,16 +188,43 @@ def process(job):
     return rows, {k: bytes(v) for k, v in cells.items()}
 
 
+def hdx_level(cache, iso, level):
+    """One level of a country's COD-AB from HDX as a geojson of shapeName features; its path, or None."""
+    path = os.path.join(cache, f"{iso}-ADM{level}-h.geojson")
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return path
+    meta = os.path.join(cache, f"hdx-{iso}.json")
+    if not get(HDX_API.format(iso=iso.lower()), meta):
+        return None
+    res = [r for r in json.load(open(meta, encoding="utf-8"))["result"]["resources"] if r.get("format") == "GeoJSON"]
+    archive = os.path.join(cache, f"hdx-{iso}.geojson.zip")
+    if not res or not get(res[0]["url"], archive):
+        return None
+    name = f"{iso.lower()}_admin{level}.geojson"
+    with zipfile.ZipFile(archive) as z:
+        if name not in z.namelist():
+            print(f"FAILED {name} not in {archive}", file=sys.stderr, flush=True)
+            return None
+        gj = json.load(z.open(name))
+    key = f"adm{level}_name"
+    feats = [{"type": "Feature", "properties": {"shapeName": (f.get("properties") or {}).get(key)}, "geometry": f.get("geometry")}
+             for f in gj.get("features", [])]
+    with open(path + ".part", "w", encoding="utf-8") as f:
+        json.dump({"type": "FeatureCollection", "features": feats}, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(path + ".part", path)
+    return path
+
+
 def extra_entries(cache):
     """The boundaries gbOpen lacks, as entries of the same shape (files written into the cache)."""
     out = []
     for iso, level in EXTRA:
-        path = os.path.join(cache, f"api-h-{iso}-ADM{level}.json")
-        if get(EXTRA_API.format(iso=iso, level=level), path):
-            e = json.load(open(path, encoding="utf-8"))
-            e["level"] = level
-            e["extra"] = "h"
-            out.append(e)
+        path = hdx_level(cache, iso, level)
+        if path:
+            out.append({"boundaryID": f"{iso}-ADM{level}-cod-ab", "boundaryName": iso, "boundaryISO": iso, "level": level,
+                        "local": path, "extra": "h", "boundarySource": "OCHA common operational dataset (cod-ab), via HDX",
+                        "boundaryLicense": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+                        "licenseSource": HDX_API.format(iso=iso.lower())})
     ne = os.path.join(cache, "ne-breakaway.geojson")
     if get(NE_BREAKAWAY, ne):
         feats = {}
