@@ -196,7 +196,12 @@ def hdx_level(cache, iso, level):
     meta = os.path.join(cache, f"hdx-{iso}.json")
     if not get(HDX_API.format(iso=iso.lower()), meta):
         return None
-    res = [r for r in json.load(open(meta, encoding="utf-8"))["result"]["resources"] if r.get("format") == "GeoJSON"]
+    try:
+        with open(meta, encoding="utf-8") as f:
+            res = [r for r in json.load(f)["result"]["resources"] if r.get("format") == "GeoJSON"]
+    except Exception as e:  # noqa: BLE001 — an error answer is one missing extra, not a dead build
+        print(f"FAILED {HDX_API.format(iso=iso.lower())} is no package: {e}", file=sys.stderr, flush=True)
+        return None
     archive = os.path.join(cache, f"hdx-{iso}.geojson.zip")
     if not res or not get(res[0]["url"], archive):
         return None
@@ -206,9 +211,14 @@ def hdx_level(cache, iso, level):
             print(f"FAILED {name} not in {archive}", file=sys.stderr, flush=True)
             return None
         gj = json.load(z.open(name))
-    key = f"adm{level}_name"
+    key = f"adm{level}_name"  # cod-ab-idn of 2026-12-13: idn_admin3.geojson carries adm3_name, idn_admin4.geojson adm4_name
     feats = [{"type": "Feature", "properties": {"shapeName": (f.get("properties") or {}).get(key)}, "geometry": f.get("geometry")}
              for f in gj.get("features", [])]
+    named = sum(1 for f in feats if f["properties"]["shapeName"])
+    if not named:  # the key is not what this archive calls the name: drop the level loudly, as a missing boundary
+        print(f"FAILED {name} in {archive}: no {key} on any of its {len(feats)} features", file=sys.stderr, flush=True)
+        return None
+    print(f"hdx {iso} ADM{level}: {named} of {len(feats)} features named by {key}", flush=True)
     with open(path + ".part", "w", encoding="utf-8") as f:
         json.dump({"type": "FeatureCollection", "features": feats}, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(path + ".part", path)
