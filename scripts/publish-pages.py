@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ship the SPA through the cyberia.my pages repo — the path that needs no
-SSH to cyberproxy.
+SSH to front-primary.
 
 The host cron copies every top-level directory of cyberia-to/cyberia.my into
 the docroot once a minute (cybernode/sites/cyberia.my/sync.sh). This builds
