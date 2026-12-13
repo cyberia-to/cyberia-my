@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve dist/ the way cyberproxy's nginx does: a file if it exists, a
+"""Serve dist/ the way front-primary's nginx does: a file if it exists, a
 directory by its index.html (redirecting to the slash form), everything
 else from /index.html so the router takes over.
 
