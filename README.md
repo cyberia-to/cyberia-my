@@ -23,12 +23,12 @@ trunk serve
 nu scripts/deploy.nu
 ```
 
-Rsyncs `dist/` → `cyberproxy:/var/www/html/cyberia.my/`.
+Rsyncs `dist/` → `front-primary:/var/www/html/cyberia.my/`.
 
 ### Domain
 
-1. **DNS** — apex only: `cyberia.my` **A** → `167.235.28.94` (no www)
-2. **nginx + TLS** — already on cyberproxy (`/etc/nginx/sites-enabled/cyberia.my`, certbot)
+1. **DNS** — apex only: `cyberia.my` **A** → the front (no www); the zone is `apparatus/dns/zones/cyberia.my.zone`
+2. **nginx + TLS** — already on front-primary (`/etc/nginx/sites-enabled/cyberia.my`, certbot)
 3. Public: **https://cyberia.my/**
 
 ## Earth states list
