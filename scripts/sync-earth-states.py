@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Export terrestrial cyberstates → cyberia-my/src/earth_states.json
 
-Earth countries only: not Solar System / Oceans / Terra Nullius, not
-continent aggregates (OCNA/AFRI/EURA/AMER). Sorted by capital (money
+Earth countries only: not Solar System, not
+georegion sums (AMER/EURA/AFRI/ATLA). Sorted by capital (money
 supply B USD) descending — same default board as cyberstates.net.
 """
 
@@ -29,8 +29,8 @@ CYBER = _find_cyberstates(ROOT)
 STATES_DIR = CYBER / "states"
 OUT = ROOT / "src" / "earth_states.json"
 
-AGG = {"OCNA", "AFRI", "EURA", "AMER"}
-NON_TERR = {"Oceans", "Terra Nullius", "Solar System"}
+AGG = {"AMER", "EURA", "AFRI", "ATLA"}  # cyberstates src/georegions.rs
+NON_TERR = {"Solar System"}
 
 
 def get_str(text: str, key: str, default: str = "") -> str:
