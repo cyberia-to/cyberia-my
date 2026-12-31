@@ -8,7 +8,7 @@ use crate::deal_steps::{pick, tg, Ctx};
 use crate::deals::{fmt_ts, now_ms};
 use crate::globe::BASE;
 use crate::pay::{new_sent, record_sent, reference, sent_for, sent_text, Form, BANK, ETH_ADDRESS};
-use crate::signal::{sign_document, verify_document};
+use crate::document::{sign_document, verify_document};
 use crate::terms::fmt_usd;
 use leptos::prelude::*;
 
@@ -169,7 +169,9 @@ pub fn papers_step(c: &Ctx) -> AnyView {
                             // deal before the text is made, so the offer still
                             // reads the same a minute after it was signed
                             let (ts, lvl) = (now_ms(), cx.get_untracked());
-                            cfg.update(|c| { c.offer_ts_ms = Some(ts); c.offer_cx = lvl; });
+                            // a signature that no longer stands goes first: while it is
+                            // there the offer names the neuron that made it
+                            cfg.update(|c| { c.offer_ts_ms = Some(ts); c.offer_cx = lvl; c.offer_sig = None; });
                             let text = o_sign().canonical();
                             let s = sign_document(&text);
                             cfg.update(|c| { c.offer_text = Some(text.clone()); c.offer_sig = Some(s.clone()); });

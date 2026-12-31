@@ -9,6 +9,7 @@ mod cabinet;
 mod console;
 mod deals;
 mod docs;
+mod document;
 mod economy;
 mod eth;
 mod elements;
@@ -32,6 +33,7 @@ mod plot;
 mod plot_board;
 mod aerial;
 mod deal;
+mod deal_cfg;
 mod deal_close;
 mod deal_docs;
 mod deal_steps;
@@ -43,6 +45,7 @@ mod portal;
 mod products;
 mod plots;
 mod orgs;
+mod rehash;
 mod robots;
 mod sell;
 mod services;
@@ -63,5 +66,7 @@ fn main() {
     if let Some(seo) = leptos::prelude::document().get_element_by_id("plot-seo") {
         seo.remove();
     }
+    rehash::run();
+    deal_cfg::rename_signed_offers();
     leptos::mount::mount_to_body(app::App);
 }
