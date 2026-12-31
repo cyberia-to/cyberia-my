@@ -5,7 +5,7 @@
 //! papers, notary — lives on its own track at `/plot/:id/deal`.
 
 use crate::aerial::{district_stock, nearby_places, Aerial};
-use crate::deal::deal_started;
+use crate::deal_cfg::deal_started;
 use crate::deals::{flat_status, holder, load_deals, load_jv, request_jv, FlatStatus};
 use crate::docs::library;
 use crate::globe::BASE;
@@ -335,7 +335,7 @@ pub fn PlotPage() -> impl IntoView {
                 let fid = fid_cta.clone();
                 view! {
                     <a class=if hot { "pd-cta hot" } else { "pd-cta" } href=deal_href.clone()
-                        on:click=move |_| crate::deal::set_share(&fid, pct.get_untracked())>
+                        on:click=move |_| crate::deal_cfg::set_share(&fid, pct.get_untracked())>
                         <b>"MAKE IT YOURS"</b>
                         <span>{match price { Some(p) => format!("from {} at signing →", fmt_usd(p * 0.1)), None => "name your terms →".to_string() }}</span>
                     </a>

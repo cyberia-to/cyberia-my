@@ -11,25 +11,70 @@
 //! its links, and a particle no word here holds. A signed offer is a paper a
 //! person put a name to: it keeps the neuron, the key and the signature it was
 //! signed with, and only its particle, the name of the text, is made again.
+//!
+//! These are the only copies a person has, so the move is careful with them:
+//! a store it cannot read is left alone, and the store as it was is kept under
+//! its own keys before the first write.
 
+use crate::document::{signature_stands, text_particle, DocSignature};
 use crate::signal::{
-    canonical_body, domain_key, has_seed, load_signals, load_words, save_signals, save_words,
-    sign_body, signature_stands, text_particle, word_particle, DocSignature, Signal, Word,
+    canonical_body, domain_key, has_seed, ls_get, ls_set, sign_body, word_particle, Signal, Word,
+    SIGNALS_KEY, WORDS_KEY,
 };
+use serde::de::DeserializeOwned;
 use std::collections::HashMap;
+
+/// Where the store as hemera 0.3 left it is kept: the key it had, and this.
+pub const KEPT: &str = "_hemera_0_3";
 
 /// Run before any page reads the store.
 pub fn run() {
     if !has_seed() {
         return;
     }
-    let (mut words, mut signals) = (load_words(), load_signals());
-    if rehash(&mut words, &mut signals, &domain_key()) {
-        // signals first: were the page closed between the two, the words would
-        // still hold the old particles and the next visit would finish the move
-        save_signals(&signals);
-        save_words(&words);
+    let (words, signals) = (ls_get(WORDS_KEY), ls_get(SIGNALS_KEY));
+    let Some(moved) = moved_store(words.as_deref(), signals.as_deref(), &domain_key()) else {
+        return;
+    };
+    if !keep(WORDS_KEY, words.as_deref()) || !keep(SIGNALS_KEY, signals.as_deref()) {
+        return; // no room for the copy: nothing is moved without a way back
     }
+    // signals first: were the page closed between the two, the words would
+    // still hold the old particles and the next visit would finish the move
+    if signals.is_some() {
+        ls_set(SIGNALS_KEY, &moved.1);
+    }
+    if words.is_some() {
+        ls_set(WORDS_KEY, &moved.0);
+    }
+}
+
+/// Copy a raw record aside, once: the first copy is the original.
+fn keep(key: &str, raw: Option<&str>) -> bool {
+    let Some(raw) = raw else { return true };
+    let aside = format!("{key}{KEPT}");
+    if ls_get(&aside).is_none() {
+        ls_set(&aside, raw);
+    }
+    ls_get(&aside).is_some()
+}
+
+/// The words and the signals as they are to be stored, from the raw records.
+/// None when nothing has to move, and when a record is there but unreadable:
+/// it must not be taken for an empty one and written over.
+pub fn moved_store(
+    words: Option<&str>,
+    signals: Option<&str>,
+    key: &mudra::domain::DomainKey,
+) -> Option<(String, String)> {
+    fn read<T: DeserializeOwned>(raw: Option<&str>) -> Option<Vec<T>> {
+        raw.map_or(Some(Vec::new()), |raw| serde_json::from_str(raw).ok())
+    }
+    let (mut words, mut signals): (Vec<Word>, Vec<Signal>) = (read(words)?, read(signals)?);
+    if !rehash(&mut words, &mut signals, key) {
+        return None;
+    }
+    Some((serde_json::to_string(&words).ok()?, serde_json::to_string(&signals).ok()?))
 }
 
 /// True when something moved.

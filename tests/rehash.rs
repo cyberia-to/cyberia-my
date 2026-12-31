@@ -3,15 +3,34 @@
 //! seed `[7; 32]`: three words, two signals in order, one altered after it was
 //! signed, one draft, and a signed offer.
 
-#![allow(dead_code)]
+#![allow(dead_code, unused_imports)]
 
+#[path = "../src/deal_cfg.rs"]
+mod deal_cfg;
+#[path = "../src/deals.rs"]
+mod deals;
+#[path = "../src/document.rs"]
+mod document;
+#[path = "../src/land.rs"]
+mod land;
+#[path = "../src/offer.rs"]
+mod offer;
+#[path = "../src/orders.rs"]
+mod orders;
+#[path = "../src/pay.rs"]
+mod pay;
 #[path = "../src/rehash.rs"]
 mod rehash;
 #[path = "../src/signal.rs"]
 mod signal;
+#[path = "../src/terms.rs"]
+mod terms;
+#[path = "../src/wallet.rs"]
+mod wallet;
 
 use serde::de::DeserializeOwned;
-use signal::{DocSignature, Signal, Word};
+use document::DocSignature;
+use signal::{Signal, Word};
 
 fn store() -> serde_json::Value {
     serde_json::from_str(include_str!("fixtures/browser-store-hemera-0-3.json")).unwrap()
@@ -86,13 +105,58 @@ fn the_move_is_made_once_and_finishes_if_it_was_cut() {
 fn a_signed_offer_keeps_its_signature() {
     let (text, before): (String, DocSignature) = (take("offer_text"), take("offer_sig"));
     let mut s = before.clone();
-    assert!(!signal::verify_document(&text, &s));
+    assert!(!document::verify_document(&text, &s));
     assert!(rehash::rename_document(&text, &mut s));
-    assert!(signal::verify_document(&text, &s));
+    assert!(document::verify_document(&text, &s));
     assert_eq!((&s.neuron, &s.pubkey_hex, &s.sig_hex, s.ts_ms), (&before.neuron, &before.pubkey_hex, &before.sig_hex, before.ts_ms));
 
     // another text under the same signature is not taken in
     let mut s = before.clone();
     assert!(!rehash::rename_document(&text.replace("120000", "90000"), &mut s));
     assert_eq!(s, before);
+}
+
+#[test]
+fn a_store_that_cannot_be_read_is_left_alone() {
+    let (words, signals) = (store()["words"].to_string(), store()["signals"].to_string());
+    let moved = |w: Option<&str>, s: Option<&str>| rehash::moved_store(w, s, &key());
+    assert!(moved(Some(&words), Some(&signals)).is_some());
+    // cut in the middle, or of another shape: neither record is written
+    assert!(moved(Some(&words), Some(&signals[..signals.len() / 2])).is_none());
+    assert!(moved(Some(&words), Some("{}")).is_none());
+    assert!(moved(Some("not json"), Some(&signals)).is_none());
+    // absent is not unreadable: a browser with words alone moves them
+    let (w, s) = moved(Some(&words), None).unwrap();
+    assert_ne!(w, words);
+    assert_eq!(s, "[]");
+    assert!(moved(None, None).is_none());
+}
+
+#[test]
+fn a_deal_signed_under_the_old_address_is_not_asked_to_be_signed_again() {
+    let (text, sig): (String, DocSignature) = (take("offer_text"), take("offer_sig"));
+    let cfg = deal_cfg::DealCfg { offer_text: Some(text.clone()), offer_sig: Some(sig), ..Default::default() };
+    let mut all = std::collections::HashMap::from([("sinwood-8".to_string(), cfg), ("empty".to_string(), Default::default())]);
+    assert!(deal_cfg::rename_offers(&mut all));
+    assert!(!deal_cfg::rename_offers(&mut all));
+
+    // the page builds the offer anew and compares it with the text signed
+    let cfg = &all["sinwood-8"];
+    let offer = |neuron: String| offer::Offer {
+        plot_id: "sinwood-8".into(),
+        plot_name: "Sinwood 8".into(),
+        price_usd: 120_000.0,
+        form: pay::Form::Index,
+        premium_pct: 30,
+        party: "person".into(),
+        origin: "abroad".into(),
+        cx_level: Some(1.5),
+        neuron,
+        ts_ms: 1_767_225_600_000.0,
+    };
+    let mine = key().bech32;
+    assert_eq!(offer(document::signer(cfg.offer_sig.as_ref(), &mine)).canonical(), text);
+    assert!(document::verify_document(&text, cfg.offer_sig.as_ref().unwrap()));
+    assert_ne!(offer(mine.clone()).canonical(), text);
+    assert_eq!(document::signer(None, &mine), mine);
 }

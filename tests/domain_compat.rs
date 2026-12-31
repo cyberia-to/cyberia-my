@@ -1,4 +1,7 @@
 #[allow(dead_code)]
+#[path="../src/document.rs"]
+mod document;
+#[allow(dead_code)]
 #[path="../src/signal.rs"]
 mod signal;
 #[test]

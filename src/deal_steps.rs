@@ -5,7 +5,7 @@
 //! with the small parts every step shares. Steps four to seven, where the
 //! money moves and the papers are signed, are in `deal_close.rs`.
 
-use crate::deal::DealCfg;
+use crate::deal_cfg::DealCfg;
 use crate::deal_docs::{annex_c, open_sheet, Offer};
 use crate::deals::{fmt_ts, now_ms, open_deal, Deal};
 use crate::docs::library;
@@ -72,7 +72,7 @@ impl Ctx {
             origin: c.origin,
             cx_level,
             // a signed offer keeps the neuron that signed it
-            neuron: c.offer_sig.map_or_else(|| self.neuron.clone(), |s| s.neuron),
+            neuron: crate::document::signer(c.offer_sig.as_ref(), &self.neuron),
             ts_ms,
         }
     }

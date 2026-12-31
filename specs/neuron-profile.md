@@ -19,7 +19,10 @@ browser over before the first page reads the store: words are renamed, links
 follow them, and signals whose old signature stands are signed again by the new
 neuron. A signal whose signature does not stand is left as it is. A signed offer
 keeps the neuron, key and signature it was signed with and takes only its new
-particle; ADR-036 signatures rest on SHA-256, so they outlive the change.
+particle; ADR-036 signatures rest on SHA-256, so they outlive the change. A store
+that does not parse is left untouched, and the words and signals as hemera 0.3
+left them are kept once under `cyberia_words_hemera_0_3` and
+`cyberia_signals_hemera_0_3` before the first write.
 
 Existing browser localStorage remains that legacy app profile; it is not a claim
 of the native BBG task host or robot registry UI being embedded into this app.

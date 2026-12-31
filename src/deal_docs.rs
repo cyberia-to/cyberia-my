@@ -159,7 +159,7 @@ pub fn annex_c(flat: &LandFlat, read_ms: Option<f64>) -> String {
 /// `signed` is the pair the Holder's neuron made — the exact text and the
 /// signature over it. The sheet prints that text and nothing rebuilt, or the
 /// notary would read figures the signature does not cover.
-pub fn annex_d(offer: &Offer, signed: Option<(&str, &crate::signal::DocSignature)>) -> String {
+pub fn annex_d(offer: &Offer, signed: Option<(&str, &crate::document::DocSignature)>) -> String {
     let mut rows = format!(
         "<tr><th>flat</th><td>{} ({})</td></tr><tr><th>page shown</th><td>https://cyberia.my/plot/{}/</td></tr>\
          <tr><th>leasehold</th><td>{TERM_YEARS} years · the right to use the flat, never its title</td></tr>\

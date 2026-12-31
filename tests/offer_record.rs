@@ -7,6 +7,8 @@
 
 #[path = "../src/deals.rs"]
 mod deals;
+#[path = "../src/document.rs"]
+mod document;
 #[path = "../src/land.rs"]
 mod land;
 #[path = "../src/offer.rs"]
@@ -79,8 +81,8 @@ fn the_offer_text_is_frozen_and_the_signature_covers_exactly_it() {
         mudra::domain::DomainKey::derive(&[7; 32], signal::DOMAIN, signal::HRP).unwrap();
     assert_eq!(key.bech32, NEURON);
     let text = o.canonical();
-    let signed = signal::DocSignature {
-        particle: signal::text_particle(&text),
+    let signed = document::DocSignature {
+        particle: document::text_particle(&text),
         neuron: key.bech32.clone(),
         pubkey_hex: hex(&key.pubkey),
         sig_hex: hex(&mudra::claim::sign_arbitrary(
@@ -90,20 +92,20 @@ fn the_offer_text_is_frozen_and_the_signature_covers_exactly_it() {
         )),
         ts_ms: OFFERED_MS,
     };
-    assert!(signal::verify_document(&text, &signed));
+    assert!(document::verify_document(&text, &signed));
 
     // one figure moves and the signature no longer stands under the offer
     let mut moved = an_offer();
     moved.premium_pct = 40;
     assert_ne!(moved.canonical(), text);
-    assert!(!signal::verify_document(&moved.canonical(), &signed));
+    assert!(!document::verify_document(&moved.canonical(), &signed));
 
     // nor does it stand with the particle recomputed over the new text
-    let forged = signal::DocSignature {
-        particle: signal::text_particle(&moved.canonical()),
+    let forged = document::DocSignature {
+        particle: document::text_particle(&moved.canonical()),
         ..signed
     };
-    assert!(!signal::verify_document(&moved.canonical(), &forged));
+    assert!(!document::verify_document(&moved.canonical(), &forged));
 }
 
 /// `due_at_signing` is the one rule for the money a flat is due at signing:

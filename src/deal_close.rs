@@ -8,7 +8,7 @@ use crate::deal_steps::{pick, tg, Ctx};
 use crate::deals::{fmt_ts, now_ms};
 use crate::globe::BASE;
 use crate::pay::{new_sent, record_sent, reference, sent_for, sent_text, Form, BANK, ETH_ADDRESS};
-use crate::signal::{sign_document, verify_document};
+use crate::document::{sign_document, verify_document};
 use crate::terms::fmt_usd;
 use leptos::prelude::*;
 

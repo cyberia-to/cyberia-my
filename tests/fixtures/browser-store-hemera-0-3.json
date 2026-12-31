@@ -4,12 +4,12 @@
   "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
   "offer_sig": {
     "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
-    "particle": "b088fe4c47f3b780588f2d93f439cf333e774f3fac0e42fbc563cec068445870",
+    "particle": "88d729cb3f0eb29cc930a4678647e9ee6d4d107b445823fff4d51d44dcb14093",
     "pubkey_hex": "03a3c962caa6729e785a8893d870057bd9ddf88899292979eb779267de63711a2a",
-    "sig_hex": "dfbb605080d3916e4e8dcf3d888c780db8f45d006823e1180d185797c8bd7891013578c4ac27b7634734438c601cd0af1300d70e50176603effc0267d977a171",
+    "sig_hex": "01de87c5979a39f097673ab6585a54732099ed0bb910cfaa3680b2ee2eded4e20ee4f394affc891b6d87a71e05850cdabe4a5f30cf598fb2f9f211ed34abe896",
     "ts_ms": 1767225600000.0
   },
-  "offer_text": "CYBER VALLEY · OFFER OF RECORD\nprice_usd: 120000\nneuron: cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+  "offer_text": "CYBER VALLEY · OFFER OF RECORD\nflat: sinwood-8\npage: https://cyberia.my/plot/sinwood-8/\nleasehold: 25 years\nprice_usd: 120000\nform: index\nat_signing_pct: 30\nat_signing_usd: 36000\nrent_usd_per_year_today: 11083\nrent_cx_per_year: 7389\ncx_level_usd: 1.5000\nholder: person · abroad\nneuron: cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed\noffered: 2026-01-01 00:00 UTC",
   "signals": [
     {
       "body_particle": "b42dec8038f7e9d636da0da47ddb8c9bbcf8c3391c2a0c0f2dcb466e8591e520",

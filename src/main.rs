@@ -9,6 +9,7 @@ mod cabinet;
 mod console;
 mod deals;
 mod docs;
+mod document;
 mod economy;
 mod eth;
 mod elements;
@@ -32,6 +33,7 @@ mod plot;
 mod plot_board;
 mod aerial;
 mod deal;
+mod deal_cfg;
 mod deal_close;
 mod deal_docs;
 mod deal_steps;
@@ -65,6 +67,6 @@ fn main() {
         seo.remove();
     }
     rehash::run();
-    deal::rename_signed_offers();
+    deal_cfg::rename_signed_offers();
     leptos::mount::mount_to_body(app::App);
 }
