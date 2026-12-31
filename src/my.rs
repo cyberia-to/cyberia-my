@@ -10,7 +10,8 @@
 //! deals and payments, and the list of flats you starred.
 
 use crate::aerial::{tile_nw, tile_of, TILE_Z};
-use crate::deal::{deal_started, progress, step_titles};
+use crate::deal::{progress, step_titles};
+use crate::deal_cfg::deal_started;
 use crate::deals::{cancel_deal, load_deals, Deal};
 use crate::globe::{BASE, TILES};
 use crate::land::{area_m2, load_map, LandFlat, FLAG_SVG};
