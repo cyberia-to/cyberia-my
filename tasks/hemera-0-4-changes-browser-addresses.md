@@ -2,7 +2,7 @@
 tags: cyberia, task, finding
 alias: hemera 0.4 changes browser addresses
 kind: task
-status: open
+status: doing
 found: 2026-12-31, in four-georegions (cyberia-my#48)
 serves: cyberia.my
 lane: irreversible
@@ -25,11 +25,16 @@ It also holds pull requests. After the red test the combine builds the site on t
 
 `cargo test --test domain_compat` with hemera (75550a72) and mudra (d0933449) at their default branches. With hemera 0.3.1 it is green, which is why a machine with older checkouts does not show it.
 
-## what closes it
+## what was decided
 
-The owner chooses, since these are people's identities:
+The owner, 2026-12-31, asked to choose between keeping the old addresses and taking the new ones: migrate to the new.
 
-- the new addresses are accepted: the fixture `tests/fixtures/domain-v1.json` is made again for 0.4, and what happens to a stored seed and its old signals is written down; or
-- the old addresses are kept: cyberia.my derives existing seeds with hemera 0.3.
+## what is built
 
-The fixture must not be made again only to turn the test green. The pins of the phase-1 stand are the open third step of soft3 `tasks/t1-hemera-0.4-tier.md`.
+`src/rehash.rs` brings a returning browser over before the first page reads the store. The seed stays; words take their new particles, links follow them, signals whose old signature stands are signed again by the new neuron. A signed offer keeps its old neuron, key and signature and takes only its new particle. A signal altered after it was signed is not signed for. The vectors in `tests/fixtures/domain-v1.json` are those of mudra on hemera 0.4.
+
+A neuron's old address is not kept anywhere: the console held it only in the browser, and no server of cyberia.my stores it.
+
+## done when
+
+`main` is green on the default branches of hemera and mudra, and https://cyberia.my/ serves a build with `src/rehash.rs`. The pins of the phase-1 stand remain the open third step of soft3 `tasks/t1-hemera-0.4-tier.md`.

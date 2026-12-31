@@ -27,7 +27,7 @@ use pay::Form;
 
 /// the neuron of seed `[7; 32]` — the browser the envelope fixture was taken
 /// from, in `tests/fixtures/domain-v1.json`
-const NEURON: &str = "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed";
+const NEURON: &str = "cyber1zcjjyn73ufh6m345v7eqt35s8k29r3gn07rped";
 
 /// 2026-01-01 00:00:00 UTC
 const OFFERED_MS: f64 = 1_767_225_600_000.0;
@@ -45,7 +45,7 @@ rent_usd_per_year_today: 11083
 rent_cx_per_year: 7389
 cx_level_usd: 1.5000
 holder: person · abroad
-neuron: cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed
+neuron: cyber1zcjjyn73ufh6m345v7eqt35s8k29r3gn07rped
 offered: 2026-01-01 00:00 UTC";
 
 fn hex(bytes: &[u8]) -> String {

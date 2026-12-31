@@ -71,7 +71,8 @@ impl Ctx {
             party: c.party,
             origin: c.origin,
             cx_level,
-            neuron: self.neuron.clone(),
+            // a signed offer keeps the neuron that signed it
+            neuron: c.offer_sig.map_or_else(|| self.neuron.clone(), |s| s.neuron),
             ts_ms,
         }
     }

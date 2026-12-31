@@ -88,7 +88,12 @@ fn load_or_create_entropy() -> [u8; 32] {
     e
 }
 
-fn domain_key() -> mudra::domain::DomainKey {
+/// Has this browser minted a neuron?
+pub fn has_seed() -> bool {
+    ls_get(SEED_KEY).is_some()
+}
+
+pub fn domain_key() -> mudra::domain::DomainKey {
     let entropy = load_or_create_entropy();
     mudra::domain::DomainKey::derive(&entropy, DOMAIN, HRP).expect("domain key derivation")
 }
@@ -322,20 +327,32 @@ pub fn commit_signal(id: &str) -> Result<(), String> {
     if s.links.is_empty() {
         return Err("empty signal — add at least one link".into());
     }
-    let key = domain_key();
-    let body = canonical_body(&s.links);
-    let body_bytes = body.as_bytes();
-    s.body_particle = hex(hemera::hash(body_bytes).as_bytes());
-    s.neuron = key.bech32.clone();
-    s.pubkey_hex = hex(&key.pubkey);
-    s.sig_hex = hex(&mudra::claim::sign_arbitrary(
-        key.signing_key(),
-        &key.bech32,
-        body_bytes,
-    ));
+    sign_body(s, &domain_key());
     s.state = "committed".into();
     save_signals(&signals);
     Ok(())
+}
+
+/// Hash the canonical body and put the neuron's name and signature under it.
+pub fn sign_body(s: &mut Signal, key: &mudra::domain::DomainKey) {
+    let body = canonical_body(&s.links);
+    s.body_particle = text_particle(&body);
+    s.neuron = key.bech32.clone();
+    s.pubkey_hex = hex(&key.pubkey);
+    s.sig_hex = hex(&mudra::claim::sign_arbitrary(key.signing_key(), &key.bech32, body.as_bytes()));
+}
+
+/// Is this the neuron's signature under exactly this text? The particle is not
+/// asked: hemera names a text, the signature itself does not rest on it.
+pub fn signature_stands(neuron: &str, pubkey_hex: &str, sig_hex: &str, text: &str) -> bool {
+    let Some(pubkey) = unhex(pubkey_hex).and_then(|v| <[u8; 33]>::try_from(v).ok()) else {
+        return false;
+    };
+    let Some(sig) = unhex(sig_hex).and_then(|v| <[u8; 64]>::try_from(v).ok()) else {
+        return false;
+    };
+    matches!(mudra::cosmos::address(&pubkey, HRP), Ok(a) if a == neuron)
+        && mudra::claim::verify_arbitrary(&pubkey, neuron, text.as_bytes(), &sig)
 }
 
 /// Re-verify a committed signal: pubkey → bech32 must match the neuron
@@ -714,15 +731,6 @@ pub fn sign_document(text: &str) -> DocSignature {
 
 /// Does the signature stand under this exact text?
 pub fn verify_document(text: &str, s: &DocSignature) -> bool {
-    if text_particle(text) != s.particle {
-        return false;
-    }
-    let Some(pubkey) = unhex(&s.pubkey_hex).and_then(|v| <[u8; 33]>::try_from(v).ok()) else {
-        return false;
-    };
-    let Some(sig) = unhex(&s.sig_hex).and_then(|v| <[u8; 64]>::try_from(v).ok()) else {
-        return false;
-    };
-    matches!(mudra::cosmos::address(&pubkey, HRP), Ok(a) if a == s.neuron)
-        && mudra::claim::verify_arbitrary(&pubkey, &s.neuron, text.as_bytes(), &sig)
+    text_particle(text) == s.particle
+        && signature_stands(&s.neuron, &s.pubkey_hex, &s.sig_hex, text)
 }

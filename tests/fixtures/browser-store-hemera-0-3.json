@@ -1,0 +1,113 @@
+{
+  "entropy_hex": "0707070707070707070707070707070707070707070707070707070707070707",
+  "made_by": "hemera 0.3.1 (bed2f7d) and mudra 3969c7a",
+  "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+  "offer_sig": {
+    "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+    "particle": "b088fe4c47f3b780588f2d93f439cf333e774f3fac0e42fbc563cec068445870",
+    "pubkey_hex": "03a3c962caa6729e785a8893d870057bd9ddf88899292979eb779267de63711a2a",
+    "sig_hex": "dfbb605080d3916e4e8dcf3d888c780db8f45d006823e1180d185797c8bd7891013578c4ac27b7634734438c601cd0af1300d70e50176603effc0267d977a171",
+    "ts_ms": 1767225600000.0
+  },
+  "offer_text": "CYBER VALLEY · OFFER OF RECORD\nprice_usd: 120000\nneuron: cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+  "signals": [
+    {
+      "body_particle": "b42dec8038f7e9d636da0da47ddb8c9bbcf8c3391c2a0c0f2dcb466e8591e520",
+      "id": "sg-1",
+      "links": [
+        {
+          "from": "336c1a2b37b5c40d381e06858401964511bd76b401c39d2e3c1f1e2b025fb83f",
+          "note": "boot",
+          "rel": "c78c1ebe8bc6433f6dca4eba3cdb49fa16aa7d1c4f2ca588f2bdcace35b40e9f",
+          "to": "2c4d14593eff3ab0b50defc53d99b152eece2571448324fef9bd407373741642",
+          "weight": 1.0
+        }
+      ],
+      "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+      "note": "boot",
+      "pubkey_hex": "03a3c962caa6729e785a8893d870057bd9ddf88899292979eb779267de63711a2a",
+      "sig_hex": "4a3b5279925569147a5841675f841edb8aeb0adae37c225ccfa8f21af30be6c208f0c9a8c26810483117b55dc9480ff979c4ac2c6460e0a2885d795424f9dfa5",
+      "state": "committed"
+    },
+    {
+      "body_particle": "855715014006da8fccae020d5cf7d63686dbc63bf4f678f02e15b7dbd94bb865",
+      "id": "sg-2",
+      "links": [
+        {
+          "from": "336c1a2b37b5c40d381e06858401964511bd76b401c39d2e3c1f1e2b025fb83f",
+          "note": "a particle no word holds",
+          "rel": "c78c1ebe8bc6433f6dca4eba3cdb49fa16aa7d1c4f2ca588f2bdcace35b40e9f",
+          "to": "abababababababababababababababababababababababababababababababab",
+          "weight": 2.5
+        }
+      ],
+      "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+      "note": "boot",
+      "pubkey_hex": "03a3c962caa6729e785a8893d870057bd9ddf88899292979eb779267de63711a2a",
+      "sig_hex": "2dde48ca6926899041d04c033129c34b7f8e37ad5f6fe4b6948008050e4922061293c4edbabe2fd99c936cfef41f83d56f1a80c25ec035278c93697393e3e932",
+      "state": "committed"
+    },
+    {
+      "body_particle": "b42dec8038f7e9d636da0da47ddb8c9bbcf8c3391c2a0c0f2dcb466e8591e520",
+      "id": "sg-3",
+      "links": [
+        {
+          "from": "336c1a2b37b5c40d381e06858401964511bd76b401c39d2e3c1f1e2b025fb83f",
+          "note": "",
+          "rel": "c78c1ebe8bc6433f6dca4eba3cdb49fa16aa7d1c4f2ca588f2bdcace35b40e9f",
+          "to": "2c4d14593eff3ab0b50defc53d99b152eece2571448324fef9bd407373741642",
+          "weight": 9.0
+        }
+      ],
+      "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+      "note": "boot",
+      "pubkey_hex": "03a3c962caa6729e785a8893d870057bd9ddf88899292979eb779267de63711a2a",
+      "sig_hex": "4a3b5279925569147a5841675f841edb8aeb0adae37c225ccfa8f21af30be6c208f0c9a8c26810483117b55dc9480ff979c4ac2c6460e0a2885d795424f9dfa5",
+      "state": "committed"
+    },
+    {
+      "body_particle": "",
+      "id": "sg-4",
+      "links": [
+        {
+          "from": "336c1a2b37b5c40d381e06858401964511bd76b401c39d2e3c1f1e2b025fb83f",
+          "note": "",
+          "rel": "c78c1ebe8bc6433f6dca4eba3cdb49fa16aa7d1c4f2ca588f2bdcace35b40e9f",
+          "to": "2c4d14593eff3ab0b50defc53d99b152eece2571448324fef9bd407373741642",
+          "weight": 1.0
+        }
+      ],
+      "neuron": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+      "note": "",
+      "pubkey_hex": "",
+      "sig_hex": "",
+      "state": "draft"
+    }
+  ],
+  "words": [
+    {
+      "kind": "relation",
+      "name": "works_on",
+      "note": "labor relation",
+      "owner": "",
+      "particle": "c78c1ebe8bc6433f6dca4eba3cdb49fa16aa7d1c4f2ca588f2bdcace35b40e9f",
+      "system": true
+    },
+    {
+      "kind": "person",
+      "name": "you",
+      "note": "",
+      "owner": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+      "particle": "336c1a2b37b5c40d381e06858401964511bd76b401c39d2e3c1f1e2b025fb83f",
+      "system": false
+    },
+    {
+      "kind": "city",
+      "name": "cyber-valley",
+      "note": "",
+      "owner": "cyber1uj73l0ym4akga7mdc5qn7c4ytr8l2vlwxwkwed",
+      "particle": "2c4d14593eff3ab0b50defc53d99b152eece2571448324fef9bd407373741642",
+      "system": false
+    }
+  ]
+}

@@ -100,11 +100,30 @@ pub fn load_cfg(id: &str) -> DealCfg {
     load_cfgs().remove(id).unwrap_or_default()
 }
 
+/// The offers signed in this browser before the hash changed keep their
+/// signature and take the particle of today (`rehash.rs`).
+pub fn rename_signed_offers() {
+    let mut all = load_cfgs();
+    let mut moved = false;
+    for cfg in all.values_mut() {
+        if let (Some(text), Some(sig)) = (&cfg.offer_text, &mut cfg.offer_sig) {
+            moved |= crate::rehash::rename_document(text, sig);
+        }
+    }
+    if moved {
+        save_cfgs(&all);
+    }
+}
+
 fn save_cfg(id: &str, cfg: &DealCfg) {
     let mut all = load_cfgs();
     all.insert(id.to_string(), cfg.clone());
+    save_cfgs(&all);
+}
+
+fn save_cfgs(all: &HashMap<String, DealCfg>) {
     if let Some(ls) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
-        if let Ok(s) = serde_json::to_string(&all) {
+        if let Ok(s) = serde_json::to_string(all) {
             let _ = ls.set_item(CFG_KEY, &s);
         }
     }
